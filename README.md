@@ -84,12 +84,12 @@ LuCI  --->
 
 ## Iran Direct Routing
 
-When `Direct Iran traffic` is enabled, the generated config downloads public Karing rule-set files and routes matching Iranian domains and IP ranges directly.
+When `Direct Iran traffic` is enabled, the generated config downloads public Iran rule-set files from `Chocolate4U/Iran-sing-box-rules` and routes matching Iranian domains and IP ranges directly.
 
 Current rule-set sources:
 
-- `https://github.com/KaringX/karing-ruleset/raw/sing/geo/geosite/ir.srs`
-- `https://github.com/KaringX/karing-ruleset/raw/sing/geo/geoip/ir.srs`
+- `https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-ir.srs`
+- `https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-ir.srs`
 
 ## Troubleshooting
 

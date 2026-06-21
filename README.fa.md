@@ -83,12 +83,12 @@ LuCI  --->
 
 ## Direct ایران
 
-اگر گزینه `Direct Iran traffic` فعال باشد، کانفیگ تولیدی Rule Setهای عمومی Karing را دانلود می‌کند و دامنه‌ها و IPهای ایرانی را مستقیم route می‌کند.
+اگر گزینه `Direct Iran traffic` فعال باشد، کانفیگ تولیدی Rule Setهای ایران از ریپوی `Chocolate4U/Iran-sing-box-rules` را دانلود می‌کند و دامنه‌ها و IPهای ایرانی را مستقیم route می‌کند.
 
 منابع فعلی Rule Set:
 
-- `https://github.com/KaringX/karing-ruleset/raw/sing/geo/geosite/ir.srs`
-- `https://github.com/KaringX/karing-ruleset/raw/sing/geo/geoip/ir.srs`
+- `https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-ir.srs`
+- `https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-ir.srs`
 
 ## عیب‌یابی
 

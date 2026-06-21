@@ -1,6 +1,0 @@
-*.ipk
-*.tar.gz
-dist/
-build/
-tmp/
-.DS_Store

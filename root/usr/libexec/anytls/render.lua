@@ -178,7 +178,7 @@ if iran_direct then
 			tag = "geosite-ir",
 			type = "remote",
 			format = "binary",
-			url = "https://github.com/KaringX/karing-ruleset/raw/sing/geo/geosite/ir.srs",
+			url = "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geosite-ir.srs",
 			update_interval = "24h",
 			download_detour = "proxy"
 		},
@@ -186,7 +186,7 @@ if iran_direct then
 			tag = "geoip-ir",
 			type = "remote",
 			format = "binary",
-			url = "https://github.com/KaringX/karing-ruleset/raw/sing/geo/geoip/ir.srs",
+			url = "https://raw.githubusercontent.com/Chocolate4U/Iran-sing-box-rules/rule-set/geoip-ir.srs",
 			update_interval = "24h",
 			download_detour = "proxy"
 		}
