@@ -1,0 +1,186 @@
+<style type="text/css">
+	.anytls-panel { margin-top: 1rem; }
+	.anytls-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		gap: 12px;
+		margin: 12px 0 16px;
+	}
+	.anytls-card {
+		border: 1px solid #d9d9d9;
+		border-radius: 8px;
+		padding: 12px;
+		background: #fff;
+	}
+	.anytls-card strong,
+	.anytls-meta strong {
+		display: block;
+		font-size: 1.2rem;
+		margin-top: 4px;
+	}
+	.anytls-meta {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 10px;
+		margin-bottom: 12px;
+	}
+	.anytls-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+	.anytls-log {
+		white-space: pre-wrap;
+		word-break: break-word;
+		font-family: monospace;
+		font-size: 12px;
+		background: #f8f8f8;
+		border-radius: 8px;
+		padding: 10px;
+	}
+</style>
+
+<div class="cbi-section anytls-panel">
+	<h3><%:Live Status%></h3>
+	<div class="anytls-actions">
+		<button class="btn cbi-button cbi-button-apply" type="button" onclick="anytlsAction('connect')"><%:Connect%></button>
+		<button class="btn cbi-button cbi-button-reset" type="button" onclick="anytlsAction('disconnect')"><%:Disconnect%></button>
+		<button class="btn cbi-button" type="button" onclick="anytlsPing()"><%:Ping Google%></button>
+	</div>
+
+	<div id="anytls-flash"></div>
+
+	<div class="anytls-grid">
+		<div class="anytls-card">
+			<span><%:Status%></span>
+			<strong id="anytls-running">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:Uptime%></span>
+			<strong id="anytls-uptime">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:RX%></span>
+			<strong id="anytls-rx">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:TX%></span>
+			<strong id="anytls-tx">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:Total Traffic%></span>
+			<strong id="anytls-total">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:Google Ping%></span>
+			<strong id="anytls-ping">-</strong>
+		</div>
+	</div>
+
+	<div class="anytls-meta">
+		<div class="anytls-card">
+			<span><%:Server%></span>
+			<strong id="anytls-server">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:SNI%></span>
+			<strong id="anytls-sni">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:TUN Interface%></span>
+			<strong id="anytls-iface">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:Routing Mode%></span>
+			<strong id="anytls-route">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:Iran Direct%></span>
+			<strong id="anytls-iran">-</strong>
+		</div>
+		<div class="anytls-card">
+			<span><%:TLS Verify%></span>
+			<strong id="anytls-insecure">-</strong>
+		</div>
+	</div>
+
+	<div class="anytls-card">
+		<span><%:Ping Output%></span>
+		<div class="anytls-log" id="anytls-log">-</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+	var anytlsStatusURL = '<%=luci.dispatcher.build_url("admin/services/anytls/status")%>';
+	var anytlsConnectURL = '<%=luci.dispatcher.build_url("admin/services/anytls/connect")%>';
+	var anytlsDisconnectURL = '<%=luci.dispatcher.build_url("admin/services/anytls/disconnect")%>';
+	var anytlsPingURL = '<%=luci.dispatcher.build_url("admin/services/anytls/ping")%>';
+	var anytlsLastPing = '-';
+
+	function anytlsSetFlash(message, klass) {
+		var el = document.getElementById('anytls-flash');
+		el.innerHTML = '<p class="' + klass + '">' + message + '</p>';
+		window.setTimeout(function() { el.innerHTML = ''; }, 4000);
+	}
+
+	function anytlsApplyStatus(data) {
+		document.getElementById('anytls-running').textContent = data.running ? 'Connected' : 'Disconnected';
+		document.getElementById('anytls-uptime').textContent = data.running ? data.uptime_human : '-';
+		document.getElementById('anytls-rx').textContent = data.rx_human;
+		document.getElementById('anytls-tx').textContent = data.tx_human;
+		document.getElementById('anytls-total').textContent = data.total_human;
+		document.getElementById('anytls-server').textContent = data.server ? (data.server + ':' + data.port) : '-';
+		document.getElementById('anytls-sni').textContent = data.sni || '-';
+		document.getElementById('anytls-iface').textContent = data.interface_name + (data.interface_up ? ' (up)' : ' (down)');
+		document.getElementById('anytls-route').textContent = data.route_mode === 'pbr' ? 'PBR compatible' : 'Global redirect';
+		document.getElementById('anytls-iran').textContent = data.iran_direct ? 'Enabled' : 'Disabled';
+		document.getElementById('anytls-insecure').textContent = data.allow_insecure ? 'Disabled verification' : 'Strict verification';
+		document.getElementById('anytls-ping').textContent = anytlsLastPing;
+		if (!data.share_link_valid && data.error) {
+			document.getElementById('anytls-log').textContent = data.error;
+		}
+	}
+
+	function anytlsRefresh() {
+		XHR.get(anytlsStatusURL, null, function(x, data) {
+			if (!data) {
+				return;
+			}
+			anytlsApplyStatus(data);
+		});
+	}
+
+	function anytlsAction(action) {
+		var url = action === 'connect' ? anytlsConnectURL : anytlsDisconnectURL;
+		XHR.post(url, null, function(x, data) {
+			if (data && data.ok) {
+				anytlsSetFlash(action === 'connect' ? 'AnyTLS started.' : 'AnyTLS stopped.', 'alert-message success');
+			} else {
+				anytlsSetFlash('Action failed.', 'alert-message warning');
+			}
+			window.setTimeout(anytlsRefresh, 1200);
+		});
+	}
+
+	function anytlsPing() {
+		document.getElementById('anytls-ping').textContent = '...';
+		XHR.post(anytlsPingURL, null, function(x, data) {
+			if (!data) {
+				anytlsSetFlash('Ping request failed.', 'alert-message warning');
+				return;
+			}
+			if (data.ok) {
+				anytlsLastPing = data.latency_ms + ' ms';
+				document.getElementById('anytls-log').textContent = data.raw || '';
+			} else {
+				anytlsLastPing = 'failed';
+				document.getElementById('anytls-log').textContent = data.raw || data.error || 'Ping failed';
+			}
+			document.getElementById('anytls-ping').textContent = anytlsLastPing;
+		});
+	}
+
+	anytlsRefresh();
+	window.setInterval(anytlsRefresh, 5000);
+</script>

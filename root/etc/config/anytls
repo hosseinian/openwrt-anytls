@@ -1,0 +1,8 @@
+config main 'settings'
+	option enabled '0'
+	option share_link ''
+	option route_mode 'global'
+	option interface_name 'sbanytls'
+	option ping_target '8.8.8.8'
+	option iran_direct '1'
+	option allow_insecure '0'

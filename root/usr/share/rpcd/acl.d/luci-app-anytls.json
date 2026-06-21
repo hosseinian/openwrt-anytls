@@ -1,0 +1,11 @@
+{
+  "luci-app-anytls": {
+    "description": "Grant access to AnyTLS configuration",
+    "read": {
+      "uci": [ "anytls" ]
+    },
+    "write": {
+      "uci": [ "anytls" ]
+    }
+  }
+}
